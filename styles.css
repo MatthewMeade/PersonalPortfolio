@@ -53,3 +53,73 @@ body {
 .cert-image:hover {
     transform: scale(1.05);
 }
+.avatar-flip {
+    display: block;
+    width: 10rem;
+    height: 10rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: 9999px;
+    perspective: 800px;
+    cursor: pointer;
+}
+
+.avatar-flip:focus-visible {
+    outline: 3px solid #4A90E2;
+    outline-offset: 4px;
+}
+
+.avatar-inner {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.75s linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+.avatar-flip.flipped .avatar-inner {
+    transform: rotateY(180deg);
+}
+
+@media (hover: hover) {
+    .avatar-flip:hover .avatar-inner {
+        transform: rotateY(14deg);
+    }
+
+    .avatar-flip.flipped:hover .avatar-inner {
+        transform: rotateY(166deg);
+    }
+}
+
+.avatar-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 9999px;
+    border: 4px solid #fff;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    backface-visibility: hidden;
+}
+
+.avatar-back {
+    transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-inner {
+        transition: none;
+    }
+
+    .avatar-flip:hover .avatar-inner {
+        transform: none;
+    }
+
+    .avatar-flip.flipped:hover .avatar-inner {
+        transform: rotateY(180deg);
+    }
+}
