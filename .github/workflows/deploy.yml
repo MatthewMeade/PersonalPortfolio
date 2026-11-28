@@ -49,16 +49,20 @@ jobs:
           root_file: resume.tex
           working_directory: resume
 
-      - name: Publish resume PDF
+      - name: Assemble site
+        # Publish only what the page needs, not the whole repository
         run: |
-          cp resume/resume.pdf assets/Matthew_Meade_Resume.pdf
-          cp resume/resume.pdf assets/resume.pdf
+          mkdir -p _site/dist
+          cp index.html CNAME _site/
+          cp dist/output.css _site/dist/
+          cp -r assets _site/assets
+          cp resume/resume.pdf _site/assets/Matthew_Meade_Resume.pdf
+          cp resume/resume.pdf _site/assets/resume.pdf
 
       - name: Upload artifact for deployment
         uses: actions/upload-pages-artifact@v3
         with:
-          # This should be the path to the directory your build command creates
-          path: .
+          path: _site
 
   # Deploy job: Publishes the site to GitHub Pages
   deploy:
