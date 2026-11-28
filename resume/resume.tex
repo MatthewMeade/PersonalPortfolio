@@ -1,9 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,
-top=0.5in,
-bottom=0.5in,
-left=0.5in,
-right=0.5in]{geometry}
+top=0.6in,
+bottom=0.6in,
+left=0.6in,
+right=0.6in]{geometry}
 \usepackage{XCharter}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -11,6 +11,7 @@ right=0.5in]{geometry}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Matthew Meade Resume}, pdfauthor={Matthew Meade}}
 \usepackage{titlesec}
+\linespread{1.06}
 \raggedright
 \pagestyle{empty}
 
@@ -19,11 +20,11 @@ right=0.5in]{geometry}
 \pdfgentounicode=1
 
 % format section headings: bolding, size, white space, no rule
-\titleformat{\section}{\bfseries\large}{}{0pt}{}[\vspace{-2pt}]
-\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\section}{\bfseries\large}{}{0pt}{}[\vspace{1pt}\titlerule]
+\titlespacing*{\section}{0pt}{20pt}{6pt}
 
 % format bullet points: size, white space
-\setlist[itemize]{itemsep=1.5pt, leftmargin=12pt, topsep=4pt, parsep=0pt, partopsep=0pt}
+\setlist[itemize]{itemsep=5pt, leftmargin=12pt, topsep=5pt, parsep=0pt, partopsep=0pt}
 
 % resume starts here
 \begin{document}
@@ -34,21 +35,22 @@ right=0.5in]{geometry}
 \vspace{5pt}
 
 % contact information
-\centerline{St. John's, NL, Canada (Remote) | \href{https://matthewmeade.ca}{matthewmeade.ca} | \href{mailto:matthew@matthewmeade.ca}{matthew@matthewmeade.ca} | \href{https://linkedin.com/in/matthewmeade}{linkedin.com/in/matthewmeade}}
+\centerline{\small St. John's, NL, Canada (Remote) | \href{https://matthewmeade.ca}{matthewmeade.ca} | \href{mailto:matthew@matthewmeade.ca}{matthew@matthewmeade.ca} | \href{https://linkedin.com/in/matthewmeade}{linkedin.com/in/matthewmeade}}
 
 \vspace{8pt}
 
 % professional summary (no header)
-Staff Software Engineer with 7+ years designing and building SaaS platforms. I set technical direction and lead product initiatives from concept to launch. I also build shared tooling and standard architectures teams rely on.
+Staff Software Engineer who sets technical direction across a SaaS company's platform and product. I lead and build high-risk changes, from platform upgrades to new architecture, and make the engineering team faster through tooling, process, and teaching.
 
 % skills section
 \section*{Skills}
 \begin{itemize}
-    \item \textbf{Architecture:} Event-Driven Systems, Multi-Tenant SaaS, Serverless, Zero-Trust Security, Observability/SLOs.
-    \item \textbf{Languages/Frameworks:} TypeScript, Node.js, NestJS, Express, React, PHP, Laravel, Jest.
-    \item \textbf{Data:} PostgreSQL, MySQL, DynamoDB, MongoDB, Schema Design, Query Performance Tuning.
-    \item \textbf{Cloud/DevOps:} AWS (Lambda, ECS, SQS, SNS, EC2, RDS, S3), IaC, CI/CD, Docker, Datadog, CloudWatch.
-    \item \textbf{AI/LLM:} LangGraph, OpenAI, LLM Evals, Agent Security.
+    \item \textbf{Architecture:} Event-Driven Systems, Microservices, Observability Engineering, Performance Engineering.
+    \item \textbf{AWS:} Lambda, ECS, EC2, SQS, SNS, EventBridge, API Gateway, RDS, S3, CloudFront, IAM.
+    \item \textbf{DevOps:} IaC (CDK, SAM, CloudFormation), CI/CD, Blue/Green Deploys, Auto Scaling, Docker, Datadog.
+    \item \textbf{Data:} MySQL, PostgreSQL, DynamoDB, Redis, Schema Design, Performance Tuning, Data Warehousing.
+    \item \textbf{AI/LLM:} Agent Frameworks (LangGraph), MCP, LLM Evals, Zero-Trust Agents, Agentic Development.
+    \item \textbf{Languages/Frameworks:} TypeScript/JavaScript, Node.js, NestJS, React, PHP, Laravel, C\#/.NET, Bash.
 \end{itemize}
 
 % experience section
@@ -56,41 +58,61 @@ Staff Software Engineer with 7+ years designing and building SaaS platforms. I s
 \textbf{HeyOrca} \hfill May 2022 -- Present \\
 \textit{Staff Software Engineer} \hfill Jun 2026 -- Present
 \begin{itemize}
-    \item Built an LLM-as-a-judge evaluation and monitoring framework that A/B tests AI assistant changes and flags requests the assistant cannot handle yet. Closing those gaps cut unhandled requests 30\% in one quarter.
-    \item Leading the company-wide Datadog rollout so outages are caught by tracing and SLO alerts not user reports. Built tooling and AI coding-agent skills so teams can instrument services easily.
-    \item Designed and built the foundation of a BI platform joining internal databases with HubSpot and ChartMogul, then handed it to the business team, who use it to flag churn risk and report company health at all-hands.
-    \item Help set priorities and technical direction as an IC member of engineering leadership. Write and present architecture review proposals.
+    \item Led HeyOrca's adoption of vendor-neutral observability on OpenTelemetry, with distributed tracing, wide-event logs, and alerts on critical failures. The team now diagnoses publishing outages in minutes instead of hours, and log volume is down by hundreds of millions of lines a month. Taught it through tech talks and shared coding-agent skills, to increase the team's confidence in shipping to production.
+    \item Used the new tracing to find and fix problems no one could see before. Among them were an SQS visibility timeout redelivering running jobs (failed background jobs down 85\%), a paging bug failing 18\% of Facebook and Instagram reconnects (now 0.1\%), and a feature flag caching bug adding seconds to large requests.
+    \item Upgraded every production PHP service off end-of-life Laravel, PHP, and OS versions, with no rise in errors or latency. Built reusable blue/green deploys in CDK that cut over the main application and its downstream microservices together.
+    \item Lead a multi-phase overhaul of how HeyOrca uploads, transcodes, and serves customer media. The first phase replaced a third-party media processor with an in-house service. The current phase makes 150M files private behind signed, expiring URLs and verifies every upload by its contents instead of trusting the browser. Together they are on track to save over \$50K a year in vendor, compute, and CDN costs.
+    \item Turned an early prototype into HeyOrca's production business intelligence (BI) platform, with data pipelines bringing product, revenue, and customer data into one warehouse. Leadership, sales, and product now track company goals from its dashboards in place of spreadsheets, and build their own without engineering help.
+    \item Set technical direction as an IC on the engineering leadership team and its architecture review panel. Help prioritize the company's architecture backlog by risk and impact, write and present proposals, and give senior developers feedback on theirs before review.
+    \item Shape how engineering works as a member of the process review panel, which sets how projects are planned, executed, and reviewed.
 \end{itemize}
 
-\vspace{3pt}
+\newpage
+\textbf{HeyOrca} (continued) \\
 \textit{Software Engineering Lead} \hfill Jan 2025 -- Jun 2026
 \begin{itemize}
-    \item Led the design and build of HeyOrca's LangGraph AI assistant, used by 726 customer organizations. A zero-trust harness runs every action with the user's permissions. Agent skills load on demand, so new ones ship in days.
-    \item Wrote project RFCs and helped define company-wide OKRs with engineering and product leadership.
-    \item Mentored junior developers and gave regular tech talks on topics like database tuning and observability.
-\end{itemize}
-
-\vspace{3pt}
-\textit{Senior Software Developer} \hfill May 2022 -- Jan 2025
-\begin{itemize}
-    \item Led AWS cost optimization across S3, RDS, and EC2, cutting quarterly spend 30\%, double the executive goal.
-    \item Optimized slow database queries, cutting critical endpoint latency from minutes to seconds. The faster queries also allowed a move to a smaller, cheaper RDS instance.
-    \item Migrated a legacy notification system to a third-party service handling 500k+ daily notifications, replacing hand-built templates, settings, and brittle triggers with one reusable framework.
-    \item Rebuilt HeyOrca's social inbox on Lambda and SQS and grew it from only Facebook comments to four social platforms, ingesting 10M+ webhook events a week with at-least-once delivery and polling to recover missed events.
+    \item Designed and built the architecture behind HeyOrca's AI features and the modular, zero-trust agent framework its assistant runs on. Each capability is a self-contained skill loaded on demand, so new features ship in days without changes to the core. The agent has only its user's permissions, and destructive actions need human-in-the-loop approval.
+    \item Built an LLM-as-a-judge evaluation framework that scores every assistant conversation and surfaces the trends and notable conversations the product team uses to improve it, which helped cut the refusal rate 30\% in one quarter.
+    \item Built experimental prototypes to test new product areas before the team committed to them, proving the technology and surfacing risks early. Two helped open HeyOrca's expansion beyond social media, an executive priority, as its MailChimp integration and external calendar imports.
+    \item Prototyped an MCP server that connects HeyOrca to AI assistants, and a data restore tool that lets the support team recover deleted customer data themselves, where each request used to take hours of manual developer work.
 \end{itemize}
 
 \vspace{6pt}
+\textit{Senior Software Developer} \hfill May 2022 -- Jan 2025
+\begin{itemize}
+    \item Cut quarterly AWS spend 30\%, double the executive goal, by leading cost optimization across S3, RDS, and EC2. Media storage alone accounted for \$78K a year.
+    \item Grew HeyOrca's social inbox from Facebook comments to four platforms and 10M+ webhook events a week, and added automatic replies and direct messages triggered by keywords. Built it on Lambda and SQS with at-least-once delivery and polling as a fallback during webhook outages.
+\end{itemize}
+
+\vspace{16pt}
 
 \textbf{Radient360 Solutions} \\
 \textit{Intermediate Software Developer} \hfill Apr 2019 -- May 2022
 \begin{itemize}
-    \item Led the migration of a legacy ASP.NET application onto the company's shared Node.js/React framework.
-    \item Re-architected the core authentication service on AWS Cognito so the product could move from single-tenant deployments to multi-tenant SaaS.
+    \item Owned the company's DevOps for my first year, including deployment pipelines, infrastructure, and containerization.
+    \item Rebuilt core authentication on AWS Cognito to support the move from single-tenant to multi-tenant SaaS.
+\end{itemize}
+
+\vspace{16pt}
+
+\textbf{ClearRisk} \\
+\textit{Software Developer Intern (Co-op)} \hfill 2018
+\begin{itemize}
+    \item Built in-app support ticketing in Salesforce, integrated with Zendesk.
+\end{itemize}
+
+\vspace{16pt}
+
+\textbf{Radient360 Solutions} \\
+\textit{QA Analyst and Developer Intern (Co-op)} \hfill 2017
+\begin{itemize}
+    \item Built the QA team's automated testing framework, then joined the development team for product work.
 \end{itemize}
 
 % education and certifications section
 \section*{Education and Certifications}
-\textbf{Programmer Analyst (Business) Co-operative Diploma}, College of the North Atlantic \hfill 2019 \\
-AWS Certified Solutions Architect – Associate (2024), AWS Certified Developer – Associate (2025)
+\textbf{Programmer Analyst (Business) Co-operative Diploma}, College of the North Atlantic \hfill 2019 \\[3pt]
+\textbf{AWS Certified Developer -- Associate}, Amazon Web Services \hfill 2025 \\[3pt]
+\textbf{AWS Certified Solutions Architect -- Associate}, Amazon Web Services \hfill 2024
 
 \end{document}
