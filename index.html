@@ -151,15 +151,182 @@
             'font-size: 18px; font-weight: 700; color: #4A90E2; padding: 6px 0;'
         );
         console.log('Source: https://github.com/MatthewMeade/PersonalPortfolio');
-        console.log({
-            event: 'console.opened',
-            visitor: 'curious_engineer',
-            intent: 'snooping',
-            coffee_consumed: true,
-            suspicion_level: 'healthy',
-            outcome: 'pending',
-            recommended_action: 'send_email'
-        });
+        // One wide event about this page load, logged once everything has
+        // finished loading. The deploy workflow fills in the build stamp.
+        (function () {
+            var BUILD = { commit: '__BUILD_COMMIT__', time: '__BUILD_TIME__' };
+            var REPO = 'https://github.com/MatthewMeade/PersonalPortfolio';
+
+            var event = {
+                event: 'console.opened',
+                visitor: 'curious_engineer',
+                intent: 'snooping',
+                coffee_consumed: true,
+                suspicion_level: 'healthy',
+                outcome: 'pending',
+                recommended_action: 'send_email',
+                exported_to: 'nowhere, this page has no analytics'
+            };
+
+            if (!window.performance || !performance.getEntriesByType) {
+                console.log(event);
+                return;
+            }
+
+            var largestPaint = null;
+            try {
+                new PerformanceObserver(function (list) {
+                    var entries = list.getEntries();
+                    largestPaint = entries[entries.length - 1];
+                }).observe({ type: 'largest-contentful-paint', buffered: true });
+            } catch (e) { /* not supported in this browser */ }
+
+            function round(n) { return Math.round(n); }
+            function prefers(query) { return window.matchMedia('(' + query + ')').matches; }
+
+            // Where a file came from. A cached file transfers nothing but still
+            // has a body. Another site can hide its sizes, which reports both as 0.
+            function source(entry) {
+                if (entry.responseStatus === 304) return 'cache_revalidated';
+                if (entry.transferSize > 0 && entry.encodedBodySize > 0 && entry.transferSize < entry.encodedBodySize) return 'cache_revalidated';
+                if (entry.transferSize > 0) return 'network';
+                if (entry.decodedBodySize > 0) return 'cache';
+                return 'not_reported';
+            }
+            function fileName(entry) {
+                var url = new URL(entry.name, location.href);
+                var name = url.pathname.split('/').pop() || 'index.html';
+                return url.host && url.host !== location.host ? url.host + '/' + name : name;
+            }
+
+            function report() {
+                var nav = performance.getEntriesByType('navigation')[0];
+                if (!nav) { console.log(event); return; }
+                var all = [nav].concat(performance.getEntriesByType('resource'));
+
+                // Build
+                if (BUILD.commit.indexOf('__') === 0) {
+                    event.build = { commit: 'local_preview' };
+                } else {
+                    var deployed = new Date(BUILD.time);
+                    event.build = {
+                        commit: BUILD.commit.slice(0, 7),
+                        commit_url: REPO + '/commit/' + BUILD.commit,
+                        deployed_at: BUILD.time,
+                        deployed_hours_ago: round((Date.now() - deployed.getTime()) / 3600000),
+                        built_by: 'github_actions',
+                        hosting: 'github_pages'
+                    };
+                }
+
+                // Timing, measured from the start of the navigation
+                var paints = {};
+                performance.getEntriesByType('paint').forEach(function (p) { paints[p.name] = p.startTime; });
+                var timing = {
+                    dns_lookup: round(nav.domainLookupEnd - nav.domainLookupStart),
+                    connect_tcp_and_tls: round(nav.connectEnd - nav.connectStart),
+                    first_byte: round(nav.responseStart),
+                    html_downloaded: round(nav.responseEnd)
+                };
+                if (paints['first-paint']) timing.first_paint = round(paints['first-paint']);
+                if (paints['first-contentful-paint']) timing.first_contentful_paint = round(paints['first-contentful-paint']);
+                if (largestPaint) timing.largest_contentful_paint = round(largestPaint.startTime);
+                timing.dom_interactive = round(nav.domInteractive);
+                timing.fully_loaded = round(nav.loadEventEnd || nav.loadEventStart);
+                event.timing_ms = timing;
+
+                // Connection
+                var connection = {
+                    protocol: nav.nextHopProtocol || 'not_reported',
+                    navigation_type: nav.type,
+                    html_source: source(nav)
+                };
+                var net = navigator.connection;
+                if (net) {
+                    if (net.effectiveType) connection.effective_type = net.effectiveType;
+                    if (net.downlink) connection.downlink_mbps_estimate = net.downlink;
+                    if (net.rtt) connection.round_trip_ms_estimate = net.rtt;
+                    if (net.saveData) connection.data_saver = true;
+                }
+                event.connection = connection;
+
+                // Files
+                var transferred = 0, decoded = 0, cacheHits = 0, otherHosts = {};
+                event.files = all.map(function (e) {
+                    var from = source(e);
+                    var host = new URL(e.name, location.href).host;
+                    if (host && host !== location.host) otherHosts[host] = true;
+                    transferred += e.transferSize || 0;
+                    decoded += e.decodedBodySize || 0;
+                    if (from.indexOf('cache') === 0) cacheHits++;
+                    var file = {
+                        name: fileName(e),
+                        type: e === nav ? 'html' : e.initiatorType,
+                        source: from,
+                        duration_ms: round(e === nav ? nav.responseEnd : e.duration)
+                    };
+                    if (from !== 'not_reported') {
+                        file.transferred_bytes = e.transferSize || 0;
+                        file.decoded_bytes = e.decodedBodySize || 0;
+                    }
+                    if (e.nextHopProtocol) file.protocol = e.nextHopProtocol;
+                    return file;
+                });
+
+                // Page weight and structure
+                var elements = document.getElementsByTagName('*');
+                var deepest = 0;
+                for (var i = 0; i < elements.length; i++) {
+                    var depth = 0;
+                    for (var node = elements[i]; node.parentElement; node = node.parentElement) depth++;
+                    if (depth > deepest) deepest = depth;
+                }
+                var rules = 0;
+                for (var s = 0; s < document.styleSheets.length; s++) {
+                    try { rules += document.styleSheets[s].cssRules.length; } catch (e) { /* another site's stylesheet */ }
+                }
+                var hidden = document.querySelector('.avatar-back');
+                var page = {
+                    requests: all.length,
+                    cache_hits: cacheHits,
+                    transferred_bytes: transferred,
+                    decoded_bytes: decoded,
+                    html_elements: elements.length,
+                    max_nesting_depth: deepest,
+                    css_rules: rules,
+                    js_frameworks: 0,
+                    cookies: document.cookie ? document.cookie.split(';').length : 0,
+                    analytics_scripts: 0,
+                    other_hosts_contacted: Object.keys(otherHosts),
+                    hidden_photo_downloaded: !!(hidden && hidden.getAttribute('src'))
+                };
+                if (nav.encodedBodySize && nav.decodedBodySize > nav.encodedBodySize) {
+                    page.html_compression_percent = round(100 - (nav.encodedBodySize / nav.decodedBodySize) * 100);
+                }
+                if (performance.memory) page.js_heap_bytes = performance.memory.usedJSHeapSize;
+                event.page = page;
+
+                // What the browser tells every site it visits
+                var browser = {
+                    viewport: window.innerWidth + 'x' + window.innerHeight,
+                    pixel_ratio: window.devicePixelRatio,
+                    color_scheme: prefers('prefers-color-scheme: dark') ? 'dark' : 'light',
+                    reduced_motion: prefers('prefers-reduced-motion: reduce'),
+                    pointer: prefers('hover: hover') ? 'mouse' : 'touch',
+                    language: navigator.language
+                };
+                if (navigator.hardwareConcurrency) browser.cpu_cores = navigator.hardwareConcurrency;
+                if (navigator.deviceMemory) browser.memory_gb_at_least = navigator.deviceMemory;
+                try { browser.time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* not available */ }
+                event.browser = browser;
+
+                console.log(event);
+            }
+
+            function whenLoaded() { setTimeout(report, 0); }
+            if (document.readyState === 'complete') whenLoaded();
+            else window.addEventListener('load', whenLoaded);
+        })();
 
         (function () {
             var avatar = document.getElementById('avatar');

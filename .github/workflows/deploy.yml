@@ -58,6 +58,8 @@ jobs:
           cp -r assets _site/assets
           cp resume/resume.pdf _site/assets/Matthew_Meade_Resume.pdf
           cp resume/resume.pdf _site/assets/resume.pdf
+          # Stamp the build into the page for the console's "Stats for nerds"
+          sed -i "s/__BUILD_COMMIT__/${GITHUB_SHA}/; s/__BUILD_TIME__/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" _site/index.html
 
       - name: Upload artifact for deployment
         uses: actions/upload-pages-artifact@v3
